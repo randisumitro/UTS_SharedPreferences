@@ -1,51 +1,53 @@
 package com.example.uts_randi;
+
 import androidx.appcompat.app.AppCompatActivity;
-import android.os.Bundle;
+import android.content.Context;
 import android.content.SharedPreferences;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.view.View;
-
+import android.widget.Toast;
+import android.os.Bundle;
 public class MainActivity extends AppCompatActivity {
-
-    EditText editTextData;
-    Button btnSimpan;
-    TextView txtOutput;
-    SharedPreferences sharedPreferences;
-
-    public static final String PREF_NAME = "DataSaya";
-    public static final String KEY_DATA = "data";
-
+    //Deklarasi Variable Pendukung
+    private TextView Hasil;
+    private EditText Masukan;
+    private Button Eksekusi;
+    //Deklarasi dan Inisialisasi SharedPreferences
+    private SharedPreferences preferences;
+    //Digunakan Untuk Konfigurasi SharedPreferences
+    private SharedPreferences.Editor editor;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
-        editTextData = findViewById(R.id.editTextData);
-        btnSimpan = findViewById(R.id.btnSimpan);
-        txtOutput = findViewById(R.id.txtOutput);
-
-        sharedPreferences = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
-
-        // Tampilkan data terakhir jika ada
-        String savedData = sharedPreferences.getString(KEY_DATA, "");
-        if (!savedData.isEmpty()) {
-            txtOutput.setText("Output Data : " + savedData);
-        }
-
-        // Simpan data ke SharedPreferences
-        btnSimpan.setOnClickListener(new View.OnClickListener() {
+        Masukan = (EditText) findViewById(R.id.input);
+        Hasil = (TextView) findViewById(R.id.output);
+        Eksekusi = (Button) findViewById(R.id.save);
+//Membuat File Baru Beserta Modifiernya
+        preferences = getSharedPreferences("Belajar_SharedPreferences",
+                Context.MODE_PRIVATE);
+        Eksekusi.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View v) {
-                String data = editTextData.getText().toString();
+            public void onClick(View view) {
 
-                SharedPreferences.Editor editor = sharedPreferences.edit();
-                editor.putString(KEY_DATA, data);
-                editor.apply();
-
-                txtOutput.setText("Output Data : " + data);
+                getData();
+                Toast.makeText(getApplicationContext(),"Data Tersimpan",
+                        Toast.LENGTH_SHORT).show();
             }
         });
+    }
+    private void getData(){
+//Mendapatkan Input dari user
+        String getKonten = Masukan.getText().toString();
+//Digunakan Untuk Pengaturan Konfigurasi SharedPreferences
+        editor = preferences.edit();
+//Memasukan Data Pada Editor SharedPreferences dengan key (data_saya)
+        editor.putString("data_saya", getKonten);
+//Menjalankan Operasi
+        editor.apply();
+//Menampilkan Output
+        Hasil.setText("Output Data : "+preferences.getString("data_saya", null));
     }
 }
